@@ -108,7 +108,9 @@ class PGSessionStore(sessions.SessionStore):
     @with_lock
     @with_cursor
     def save(self, session):
-        payload = json.dumps(dict(session))
+        # uuid PKs: session carries uid (and other record ids) as UUID objects,
+        # which json cannot serialize natively -> stringify them.
+        payload = json.dumps(dict(session), default=str)
         self._cr.execute(
             """
                 INSERT INTO http_sessions(sid, write_date, payload)
